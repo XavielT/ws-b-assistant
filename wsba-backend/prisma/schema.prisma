@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Models
+
+model User {
+  id         String   @id @default(uuid())
+  name       String
+  phone      String?  @unique
+  role       Role
+  createdAt  DateTime @default(now())
+}
+
+model Business {
+  id            String         @id @default(uuid())
+  name          String
+  type          String
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+  orders        Order[]
+}
+
+model Conversation {
+  id           String   @id @default(uuid())
+  phoneNumber  String
+  currentState String
+  createdAt    DateTime @default(now())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id])
+  order        Order?
+}
+
+model Order {
+  id             String        @id @default(uuid())
+  customerName   String
+  phoneNumber    String
+  productSelected String
+  deliveryType   String
+  paymentMethod  String
+  status         OrderStatus   @default(pending)
+  businessId     String
+  business       Business      @relation(fields: [businessId], references: [id])
+  conversationId String        @unique
+  conversation   Conversation  @relation(fields: [conversationId], references: [id])
+}
+
+enum Role {
+  admin
+  employee
+}
+
+enum OrderStatus {
+  pending
+  preparing
+  completed
+  cancelled
+}
